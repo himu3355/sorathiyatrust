@@ -28,6 +28,7 @@ class SliderForm
                     ->image()
                     ->disk('public')
                     ->directory('sliders')
+                    ->helperText('ભલામણ કરેલ માપ (Recommended Size): 1920 × 600 px (Wide Landscape / ~16:5 ratio, e.g. 1600×500 – 1920×650 px). મુખ્ય લખાણ કે ચિત્ર વચ્ચેના ભાગમાં રાખો જેથી મોબાઇલ અને ડેસ્કટોપ પર કપાય નહીં. (.webp, .jpg, .png)')
                     ->required(),
                 TextInput::make('link_url')
                     ->label('Link URL')
