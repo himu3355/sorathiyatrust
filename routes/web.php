@@ -10,6 +10,7 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PageImageController;
 use Illuminate\Support\Facades\Route;
 
 // Home Page
@@ -25,8 +26,10 @@ Route::get('/events/upcoming', [EventController::class, 'upcoming'])->name('even
 Route::get('/events/past', [EventController::class, 'past'])->name('events.past');
 Route::get('/events/{event:slug}', [EventController::class, 'show'])->name('events.show');
 
-// Gallery Route
+// Gallery & Image Pages Routes
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/kamgiri', [PageImageController::class, 'kamgiri'])->name('kamgiri');
+Route::get('/parichay', [PageImageController::class, 'parichay'])->name('parichay');
 
 // Committee Members Redirect Route
 Route::get('/committee', function () {

@@ -119,12 +119,41 @@
                             class="fa-solid fa-calendar-days text-xs {{ request()->routeIs('events.*') ? 'text-amber-200' : 'text-slate-400' }}"></i>
                         <span>કાર્યક્રમો</span>
                     </a>
-                    <a href="{{ route('gallery.index') }}"
-                        class="px-3.5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 {{ request()->routeIs('gallery.*') ? 'bg-amber-600 text-white shadow-xs font-semibold' : 'hover:bg-amber-50 hover:text-amber-800' }}">
-                        <i
-                            class="fa-solid fa-images text-xs {{ request()->routeIs('gallery.*') ? 'text-amber-200' : 'text-slate-400' }}"></i>
-                        <span>ગેલેરી</span>
-                    </a>
+                    @php
+                        $galleryMenuActive = request()->routeIs('gallery.*', 'kamgiri', 'parichay');
+                    @endphp
+                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button type="button" @click="open = !open" @keydown.escape.window="open = false"
+                            :aria-expanded="open.toString()"
+                            class="px-3.5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 {{ $galleryMenuActive ? 'bg-amber-600 text-white shadow-xs font-semibold' : 'hover:bg-amber-50 hover:text-amber-800' }}">
+                            <i
+                                class="fa-solid fa-images text-xs {{ $galleryMenuActive ? 'text-amber-200' : 'text-slate-400' }}"></i>
+                            <span>ગેલેરી</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150"
+                                :class="{ 'rotate-180': open }"></i>
+                        </button>
+                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+                            @click.outside="open = false"
+                            class="absolute left-0 top-full pt-1.5 w-48 z-50">
+                            <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2">
+                                <a href="{{ route('gallery.index') }}"
+                                    class="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors {{ request()->routeIs('gallery.*') ? 'bg-amber-50 text-amber-800 font-semibold' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-800' }}">
+                                    <i class="fa-solid fa-images text-xs text-amber-600 w-4 text-center"></i>
+                                    <span>ગેલેરી</span>
+                                </a>
+                                <a href="{{ route('kamgiri') }}"
+                                    class="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors {{ request()->routeIs('kamgiri') ? 'bg-amber-50 text-amber-800 font-semibold' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-800' }}">
+                                    <i class="fa-solid fa-briefcase text-xs text-amber-600 w-4 text-center"></i>
+                                    <span>કામગીરી</span>
+                                </a>
+                                <a href="{{ route('parichay') }}"
+                                    class="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors {{ request()->routeIs('parichay') ? 'bg-amber-50 text-amber-800 font-semibold' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-800' }}">
+                                    <i class="fa-solid fa-book-open text-xs text-amber-600 w-4 text-center"></i>
+                                    <span>પરિચય</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <a href="{{ route('members.index') }}"
                         class="px-3.5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 {{ request()->routeIs('members.*') || request()->routeIs('families.*') ? 'bg-amber-600 text-white shadow-xs font-semibold' : 'hover:bg-amber-50 hover:text-amber-800' }}">
                         <i
@@ -185,11 +214,34 @@
                 <i class="fa-solid fa-calendar-days w-5 text-center"></i>
                 <span>કાર્યક્રમો (Events)</span>
             </a>
-            <a href="{{ route('gallery.index') }}"
-                class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('gallery.*') ? 'bg-amber-600 text-white' : 'text-slate-700 hover:bg-slate-50' }}">
-                <i class="fa-solid fa-images w-5 text-center"></i>
-                <span>ગેલેરી (Gallery)</span>
-            </a>
+            <div x-data="{ galleryOpen: {{ $galleryMenuActive ? 'true' : 'false' }} }" class="space-y-1">
+                <button type="button" @click="galleryOpen = !galleryOpen"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold {{ $galleryMenuActive ? 'bg-amber-600 text-white' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-images w-5 text-center"></i>
+                        <span>ગેલેરી (Gallery)</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-150"
+                        :class="{ 'rotate-180': galleryOpen }"></i>
+                </button>
+                <div x-show="galleryOpen" x-cloak class="pl-6 space-y-1">
+                    <a href="{{ route('gallery.index') }}"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('gallery.*') ? 'bg-amber-100 text-amber-900' : 'text-slate-600 hover:bg-slate-50' }}">
+                        <i class="fa-solid fa-images w-4 text-center text-amber-600"></i>
+                        <span>ગેલેરી (Gallery)</span>
+                    </a>
+                    <a href="{{ route('kamgiri') }}"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('kamgiri') ? 'bg-amber-100 text-amber-900' : 'text-slate-600 hover:bg-slate-50' }}">
+                        <i class="fa-solid fa-briefcase w-4 text-center text-amber-600"></i>
+                        <span>કામગીરી</span>
+                    </a>
+                    <a href="{{ route('parichay') }}"
+                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('parichay') ? 'bg-amber-100 text-amber-900' : 'text-slate-600 hover:bg-slate-50' }}">
+                        <i class="fa-solid fa-book-open w-4 text-center text-amber-600"></i>
+                        <span>પરિચય</span>
+                    </a>
+                </div>
+            </div>
             <a href="{{ route('members.index') }}"
                 class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold {{ request()->routeIs('members.*') || request()->routeIs('families.*') ? 'bg-amber-600 text-white' : 'text-slate-700 hover:bg-slate-50' }}">
                 <i class="fa-solid fa-address-book w-5 text-center"></i>

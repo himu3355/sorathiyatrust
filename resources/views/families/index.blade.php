@@ -108,10 +108,6 @@
                                     class="text-lg font-bold text-slate-900 group-hover:text-amber-700 transition-colors line-clamp-1 font-gujarati leading-tight">
                                     {{ $family->main_member_name_guj }}
                                 </h3>
-                                @if ($family->main_member_name_eng)
-                                    <p class="text-xs text-slate-500 font-medium line-clamp-1 mt-0.5">
-                                        {{ $family->main_member_name_eng }}</p>
-                                @endif
                             </div>
 
                             <div class="space-y-2.5 text-xs sm:text-sm text-slate-700">

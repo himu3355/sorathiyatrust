@@ -36,47 +36,50 @@
         <div class="relative bg-slate-900 text-white overflow-hidden shadow-xl" x-data="{ activeSlide: 0, totalSlides: {{ $sliders->count() > 0 ? $sliders->count() : 1 }} }"
             x-init="if (totalSlides > 1) { setInterval(() => { activeSlide = (activeSlide + 1) % totalSlides }, 6000) }">
             @if ($sliders->count() > 0)
-                <div class="relative min-h-[380px] sm:min-h-[500px] flex items-center">
+                <div class="relative min-h-[320px] sm:min-h-[460px] lg:min-h-[500px] flex items-center">
                     @foreach ($sliders as $index => $slider)
                         <div x-show="activeSlide === {{ $index }}" x-cloak
                             transition:enter="transition ease-out duration-700" transition:enter-start="opacity-0 scale-95"
                             transition:enter-end="opacity-100 scale-100" class="absolute inset-0 w-full h-full">
                             @if ($slider->image_path)
                                 <img src="{{ Storage::url($slider->image_path) }}" alt="{{ $slider->title }}"
-                                    class="w-full h-full object-cover opacity-40">
+                                    class="w-full h-full object-cover object-center">
                             @else
                                 <div class="w-full h-full gradient-header opacity-90"></div>
                             @endif
-                            <div
-                                class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent flex items-center">
-                                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
-                                    <div class="max-w-2xl space-y-4">
-                                        <span
-                                            class="inline-block px-3.5 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs font-bold border border-amber-400/30 font-gujarati">
-                                            સમાજ સંસ્થા નોટિસ અને સુચના
-                                        </span>
-                                        @if ($slider->title)
-                                            <h1
-                                                class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-gujarati leading-tight">
-                                                {{ $slider->title }}
-                                            </h1>
-                                        @endif
-                                        @if ($slider->description)
-                                            <p class="text-sm sm:text-lg text-slate-200 leading-relaxed font-gujarati">
-                                                {{ $slider->description }}
-                                            </p>
-                                        @endif
-                                        @if ($slider->link_url)
-                                            <div class="pt-2">
-                                                <a href="{{ $slider->link_url }}"
-                                                    class="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-lg transition-all hover:scale-105 font-gujarati">
-                                                    વધુ માહિતી (Read More) →
-                                                </a>
-                                            </div>
-                                        @endif
+                            @php
+                                $hasSliderContent = $slider->title || $slider->description || $slider->link_url;
+                            @endphp
+                            @if ($hasSliderContent)
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/35 to-transparent flex items-center">
+                                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+                                        <div class="max-w-2xl space-y-4">
+                                            @if ($slider->title)
+                                                <h1
+                                                    class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-gujarati leading-tight drop-shadow-md">
+                                                    {{ $slider->title }}
+                                                </h1>
+                                            @endif
+                                            @if ($slider->description)
+                                                <p class="text-sm sm:text-lg text-slate-100 leading-relaxed font-gujarati drop-shadow-sm">
+                                                    {{ $slider->description }}
+                                                </p>
+                                            @endif
+                                            @if ($slider->link_url)
+                                                <div class="pt-2">
+                                                    <a href="{{ $slider->link_url }}"
+                                                        class="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-lg transition-all hover:scale-105 font-gujarati">
+                                                        વધુ માહિતી (Read More) →
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            @else
+                                <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/35 to-transparent pointer-events-none"></div>
+                            @endif
                         </div>
                     @endforeach
                 </div>

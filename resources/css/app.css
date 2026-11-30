@@ -67,3 +67,13 @@ body {
 .trust-badge-glow {
     box-shadow: 0 0 15px rgba(217, 119, 6, 0.35);
 }
+
+.gallery-thumb-strip {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.gallery-thumb-strip::-webkit-scrollbar {
+    display: none;
+}

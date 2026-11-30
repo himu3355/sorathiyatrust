@@ -18,10 +18,15 @@ class GalleryItemsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image_path')
+                ImageColumn::make('gallery_images')
                     ->label('ચિત્ર / થંબનેલ')
                     ->disk('public')
-                    ->defaultImageUrl(fn ($record) => $record && $record->type === 'video' ? $record->youtube_thumbnail_url : null),
+                    ->state(fn ($record) => $record->type === 'video'
+                        ? $record->youtube_thumbnail_url
+                        : $record->gallery_images)
+                    ->stacked()
+                    ->limit(3)
+                    ->limitedRemainingText(),
                 TextColumn::make('title')
                     ->label('શીર્ષક')
                     ->searchable()

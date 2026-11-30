@@ -10,6 +10,15 @@ class EditGalleryItem extends EditRecord
 {
     protected static string $resource = GalleryItemResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        if (empty($data['images']) && ! empty($data['image_path'])) {
+            $data['images'] = [$data['image_path']];
+        }
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [

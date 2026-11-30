@@ -50,6 +50,7 @@ class CommunityTrustWebsiteTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Active Slide');
         $response->assertDontSee('Inactive Slide');
+        $response->assertDontSee('સમાજ સંસ્થા નોટિસ અને સુચના');
     }
 
     /** 3. Test News listing page */
@@ -402,5 +403,112 @@ class CommunityTrustWebsiteTest extends TestCase
         $response = $this->get('/families?letter=' . urlencode('શ') . '&filter_type=surname');
         $response->assertStatus(200);
         $response->assertSee('(શાહ) કડી');
+    }
+
+    /** 21. Test GalleryItem supports multiple images and syncs cover image_path */
+    public function test_gallery_item_supports_multiple_images(): void
+    {
+        $item = GalleryItem::create([
+            'title' => 'મલ્ટીપલ તસવીરો આલ્બમ',
+            'type' => 'image',
+            'images' => ['gallery/photo-1.webp', 'gallery/photo-2.webp', 'gallery/photo-3.webp'],
+            'category' => 'સ્નેહ મિલન',
+            'is_active' => true,
+        ]);
+
+        $this->assertEquals('gallery/photo-1.webp', $item->image_path);
+        $this->assertEquals('gallery/photo-1.webp', $item->cover_image);
+        $this->assertCount(3, $item->gallery_images);
+        $this->assertCount(3, $item->image_urls);
+
+        $item->update(['images' => []]);
+        $item->refresh();
+        $this->assertNull($item->image_path);
+        $this->assertSame([], $item->gallery_images);
+    }
+
+    /** 22. Test Gallery page renders multiple images count badge and URLs */
+    public function test_gallery_page_renders_multiple_images_album(): void
+    {
+        $item = GalleryItem::create([
+            'title' => 'મહોત્સવ આલ્બમ ૨૦૨૬',
+            'type' => 'image',
+            'images' => ['gallery/a.webp', 'gallery/b.webp', 'gallery/c.webp'],
+            'category' => 'મહોત્સવ',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get('/gallery');
+        $response->assertStatus(200);
+        $response->assertSee('મહોત્સવ આલ્બમ ૨૦૨૬');
+        $response->assertSee('3 Photos');
+        $response->assertSee('gallery/a.webp');
+        $response->assertSee(\Illuminate\Support\Js::from($item->image_urls)->toHtml(), false);
+    }
+
+    /** 23. Test Filament GalleryItem admin pages load and validate required images */
+    public function test_admin_gallery_pages_and_required_multiple_images_validation(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $item = GalleryItem::create([
+            'title' => 'લેગસી ગેલેરી તસવીર',
+            'type' => 'image',
+            'image_path' => 'gallery/legacy.webp',
+            'category' => 'સમાજ કાર્યક્રમ',
+            'is_active' => true,
+        ]);
+
+        $this->get('/admin/gallery-items')->assertStatus(200);
+        $this->get('/admin/gallery-items/create')->assertStatus(200);
+        $this->get('/admin/gallery-items/' . $item->id . '/edit')->assertStatus(200);
+
+        \Livewire\Livewire::test(\App\Filament\Resources\GalleryItems\Pages\CreateGalleryItem::class)
+            ->fillForm([
+                'title' => 'ટેસ્ટ આલ્બમ',
+                'type' => 'image',
+                'category' => 'સ્નેહ મિલન',
+                'images' => [],
+                'sort_order' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['images' => 'required']);
+
+        $file1 = UploadedFile::fake()->image('one.png');
+        $file2 = UploadedFile::fake()->image('two.png');
+
+        \Livewire\Livewire::test(\App\Filament\Resources\GalleryItems\Pages\CreateGalleryItem::class)
+            ->fillForm([
+                'title' => 'નવું મલ્ટી ઈમેજ આલ્બમ',
+                'type' => 'image',
+                'category' => 'સ્નેહ મિલન',
+                'images' => [$file1, $file2],
+                'sort_order' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $created = GalleryItem::where('title', 'નવું મલ્ટી ઈમેજ આલ્બમ')->first();
+        $this->assertNotNull($created);
+        $this->assertCount(2, $created->gallery_images);
+        $this->assertNotNull($created->image_path);
+    }
+
+    /** 24. Test Livewire file upload validation returns 422 JSON instead of 302 redirect */
+    public function test_livewire_upload_validation_error_returns_json_422_not_302(): void
+    {
+        $signedUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'livewire.upload-file',
+            now()->addMinutes(5)
+        );
+
+        $response = $this->postJson($signedUrl, ['files' => ['invalid-file']]);
+        $response->assertStatus(422);
+        $response->assertJsonStructure(['message', 'errors']);
     }
 }

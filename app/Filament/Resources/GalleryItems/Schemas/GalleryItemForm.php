@@ -38,16 +38,21 @@ class GalleryItemForm
                             ->default('સમાજ કાર્યક્રમ'),
                     ])->columns(3),
 
-                Section::make('📷 તસવીર અપલોડ (.webp format)')
+                Section::make('📷 તસવીરો અપલોડ (Multiple Images - .webp format)')
                     ->schema([
-                        FileUpload::make('image_path')
-                            ->label('તસવીર ફાઇલ (.webp, .jpg, .png)')
+                        FileUpload::make('images')
+                            ->label('તસવીર ફાઇલો (.webp, .jpg, .png - Multiple)')
                             ->image()
+                            ->multiple()
+                            ->reorderable()
+                            ->appendFiles()
                             ->disk('public')
                             ->directory('gallery')
                             ->acceptedFileTypes(['image/webp', 'image/jpeg', 'image/png'])
                             ->maxSize(10240)
-                            ->helperText('વેબસાઈટ પર ઝડપી લોડિંગ માટે .webp ફોર્મેટ ઉત્તમ છે. (Recommended: .webp images)'),
+                            ->required(fn ($get) => $get('type') === 'image')
+                            ->helperText('એક સાથે એકથી વધુ તસવીરો અપલોડ કરી શકો છો અને ડ્રેગ કરીને ક્રમ બદલી શકો છો. વેબસાઈટ પર ઝડપી લોડિંગ માટે .webp ફોર્મેટ ઉત્તમ છે.')
+                            ->columnSpanFull(),
                     ])
                     ->visible(fn ($get) => $get('type') === 'image'),
 
@@ -57,6 +62,7 @@ class GalleryItemForm
                             ->label('YouTube Video URL')
                             ->placeholder('https://www.youtube.com/watch?v=XXXXXXXXXXX અથવા https://youtu.be/XXXXXXXXXXX')
                             ->url()
+                            ->required(fn ($get) => $get('type') === 'video')
                             ->helperText('YouTube પરથી વીડિયો લિંક અહિયાં કોપી કરીને પેસ્ટ કરો.'),
                     ])
                     ->visible(fn ($get) => $get('type') === 'video'),
